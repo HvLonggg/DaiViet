@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -98,6 +96,11 @@
     <div class="header">
         <img src="logo.png" alt="Logo">
         <h1>THỐNG KÊ SỐ LƯỢNG TẤM SAU ĐÙN</h1>
+        <!-- <div class="meta">
+            <p>Mã Tài liệu: D-01</p>
+            <p>Xem xét/ ban hành: 11/05/2023</p>
+            <p>Trang số: .......</p>
+        </div> -->
     </div>
     <a style="float:right;border:1px solid;padding:6px 10px 6px 10px" download="RptIn.xls"
         onclick="if(!this.href)this.href='data:application/vnd.ms-excel,'+document.body.innerHTML.replace(/ /g, '%20')">Kết
@@ -105,9 +108,10 @@
 
     <table id="tblData" border="1">
         <tr>
-            <td colspan="4">NGÀY: </td>
-            <td colspan="4">CA SẢN XUẤT: </td>
-            <td colspan="5">TỔ MÁY: </td>
+            <td colspan="3">NGÀY: </td>
+            <td colspan="3">CA SẢN XUẤT: </td>
+            <td colspan="3">TỔ MÁY: </td>
+            <!-- <td colspan="4">TÊN TỔ TRƯỞNG:</td> -->
         </tr>
         <tr>
             <th>STT</th>
@@ -119,7 +123,6 @@
             <th>Số tấm</th>
             <th>KL hàng<br>thực tế<br>(1-2)</th>
             <th>KL hàng<br>theo định mức<br>(4)</th>
-            <th>Chênh lệch<br>(kg)</th>
             <th>Phế theo máy<br>(kg)</th>
             <th>Nguyên nhân</th>
             <th class="sign-col">

@@ -13,7 +13,10 @@ window.onload = function () {
 		var str = strs[i].split("=");
 		n$[str[0]] = str[1];
 	}
+	n$.theme = window.DaiVietUI ? DaiVietUI.currentTheme() : (n$.theme || "sp");
+	var uiLayout = window.DaiVietUI && DaiVietUI.layoutForViewport ? DaiVietUI.layoutForViewport() : { topbar: 35, sidebar: 118 };
 	if (n$.theme && n$.theme != "w2ui.min") cssMain.href = "../lib/" + n$.theme + ".css";
+	if (window.DaiVietUI) DaiVietUI.applyTheme(n$.theme);
 	SqlREST.token = "Bearer " + n$.token;
 	
 	w2utils.locale(n$.locale).then(function (evt) {
@@ -26,8 +29,8 @@ window.onload = function () {
 			name: "layMain",
 			style: "width:100%;height:100%;top:0;margin:0",
 			panels: [
-				{ type: 'top', size: 38, html: '<i class="nut-link"><img id="imgLogo " width="20" height="20" src="favicon.ico"/> Workflow 1.0</i>' },
-				{ type: 'left', size: 300, resizable: true, html: '<div id="divLeft" class="nut-full"></div>' },
+				{ type: 'top', size: uiLayout.topbar, html: '<i class="nut-link"><img id="imgLogo " width="20" height="20" src="favicon.ico"/> Workflow 1.0</i>' },
+				{ type: 'left', size: uiLayout.sidebar, resizable: true, html: '<div id="divLeft" class="nut-full"></div>' },
 				{ type: 'main', html: '<div id="divMain" class="nut-full"><div id="divTitle" class="nut-win-title">' + NUT.appinfo + '</div></div>' },
 				{ type: 'right', size: 200, html: '<div id="divSaveWorkflow" style="display:none"><button id="butSaveWorkflow" class="w2ui-btn" onclick="saveWorkflow()">💾 Save Workflow</button><hr/></div><div id="divRight" class="nut-full"></div>' }
 			],

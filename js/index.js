@@ -1,5 +1,5 @@
 import { w2ui, w2layout, w2toolbar, w2form, w2utils, w2popup, w2sidebar, w2tooltip, w2confirm, w2tabs, w2menu, w2grid, w2alert, w2prompt } from "../lib/w2ui.es6.min.js";
-import { NWin } from "./window.js";
+import { NWin } from "./window.js?v=20260707-modal1";
 import { SqlREST } from "./sqlrest.js";
 import { AGMap } from "./agmap.js";
 import { FMan } from "./fileman.js";
@@ -27,10 +27,12 @@ NUT.w2prompt = w2prompt;
 
 
 window.onload = function () {
-	n$.theme = localStorage.getItem("theme") || "w2ui";
+	n$.theme = window.DaiVietUI ? DaiVietUI.currentTheme() : (localStorage.getItem("theme") || "sp");
 	cssMain.href = "lib/" + n$.theme + ".css";
+	if (window.DaiVietUI) DaiVietUI.applyTheme(n$.theme);
 	n$.user = null;
 	NUT.isMobile = w2utils.isMobile;
+	document.body.classList.add("dv-login-screen");
 	document.body.innerHTML = '<div id="divLogin"></div>';
 	w2utils.locale(localStorage.getItem("locale") || w2utils.settings.locale).then(function (evt) {
 		n$.locale = evt.data.locale;
@@ -38,13 +40,13 @@ window.onload = function () {
 		var cookie = NUT.cookie();
 		(w2ui["frmLogin"] || new w2form({
 			name: "frmLogin",
-			style: "width:385px;height:270px;top:33%;margin:auto;overflow:visible",
+			style: "width:380px;height:330px;margin:0;overflow:hidden",
 			//formHTML: divLogin.innerHTML,
 			header: "_NUT",
 			fields: [
-				{ field: 'username', type: 'text', required: true, html: { label: "_Username", text: "%site%", attr: "style='width:120px'" } },
-				{ field: 'sitecode', type: 'text', required: true, html: { label: " . ", anchor: '%site%', attr: "style='width:60px'" } },
-				{ field: 'password', type: 'password', required: true, html: { label: "_Password", attr: "style='width:190px'" } },
+				{ field: 'username', type: 'text', required: true, html: { label: "_Username", attr: "autocomplete='username'" } },
+				{ field: 'sitecode', type: 'text', required: true, html: { label: "_Site", attr: "autocomplete='organization'" } },
+				{ field: 'password', type: 'password', required: true, html: { label: "_Password", attr: "autocomplete='current-password'" } },
 				{ field: 'savepass', type: 'checkbox', html: { label: w2utils.lang("_Remember") } }
 			],
 			record: cookie,
@@ -65,7 +67,7 @@ window.onload = function () {
 			},
 		})).render(divLogin);
 
-		divLogin.z(["i", { style: 'position:relative;float:right;top:-30px' },
+		document.body.z(["div", { className: "dv-login-options" },
 			[["label", { innerHTML: w2utils.lang("_Language"), style: "color:gray" }], ["select", {
 				innerHTML: "<option value='en-US'>🇺🇸-English</option><option value='vi-VN'>🇻🇳-Tiếng Việt</option>",
 				value: evt.data.locale,
@@ -74,11 +76,13 @@ window.onload = function () {
 					location.reload()
 				}
 			}], ["label", { innerHTML: w2utils.lang("_Theme"), style: "color:gray" }], ["select", {
-				innerHTML: "<option value='sp-blue'>💙</option> <option value='sp'>🤍</option>",
+				innerHTML: "<option value='sp'>Light</option><option value='sp-dark'>Dark</option>",
 				value: n$.theme,
 				onchange: function () {
+					n$.theme = this.value;
 					localStorage.setItem("theme", this.value);
-					cssMain.href = "lib/" + this.value + ".css"
+					cssMain.href = "lib/" + this.value + ".css";
+					if (window.DaiVietUI) DaiVietUI.applyTheme(this.value, { persist: true });
 				}
 			}]]
 		]);
@@ -88,21 +92,11 @@ window.onload = function () {
 function login(cookie) {
 	NUT.loading(divLogin);
 	NUT.ds.get({ url: NUT.URL_TOKEN, data: [cookie.username, cookie.sitecode, cookie.password], method: "POST" }, function (res) {
-				if (res.success) {
-					n$.user = res.result;
-
-					// Icon người dùng
-					if (n$.user.icon) {
-						n$.user.icon = JSON.parse(n$.user.icon)[0];
-					}
-
-					// Đổi ảnh nền sau khi đăng nhập
-					document.body.style.backgroundImage =
-						"linear-gradient(rgba(255,255,255,0.2), rgba(255,255,255,0.2)), url('img/logintrue.jpg')";
-					document.body.style.backgroundRepeat = "no-repeat";
-					document.body.style.backgroundPosition = "center center";
-					document.body.style.backgroundSize = "100% 100%";
-				
+		if (res.success) {
+			n$.user = res.result;
+			if (n$.user.backdrop) n$.user.backdrop = JSON.parse(n$.user.backdrop)[0];
+			if (n$.user.icon) n$.user.icon = JSON.parse(n$.user.icon)[0];
+			document.body.style.backgroundImage = "url(" + n$.user.backdrop + ")";
 
 			SqlREST.token = "Bearer " + n$.user.token;
 			NUT.cookie(cookie);
@@ -131,9 +125,10 @@ function login(cookie) {
 					record.orgid = orgs[0].id;
 				}
 				divLogin.innerHTML = "";
-				(w2ui["frmRoleOrg"] || new w2form({
+				if (w2ui["frmRoleOrg"]) w2ui["frmRoleOrg"].destroy();
+				(new w2form({
 					name: "frmRoleOrg",
-					style: "width:360px;height:240px;top:33%;margin:auto",
+					style: "width:360px;height:260px;margin:0;overflow:hidden",
 					header: '_RoleOrg',
 					fields: fields,
 					record: record,
@@ -163,18 +158,109 @@ function login(cookie) {
 	});
 }
 
+function getUiLayout() {
+	return window.DaiVietUI && DaiVietUI.layoutForViewport ? DaiVietUI.layoutForViewport() : { topbar: 60, sidebar: 180, sidebarMin: 150, sidebarCollapsed: 45, logoWidth: 170, rightPanel: 660 };
+}
+
+function leftSidebarMinWidth() {
+	var uiLayout = getUiLayout();
+	return uiLayout.sidebarMin || 150;
+}
+
+function syncLeftSidebarToPanel() {
+	var leftDiv = document.getElementById("divLeft");
+	if (!leftDiv) return;
+	leftDiv.style.width = "100%";
+	leftDiv.style.height = "100%";
+	leftDiv.querySelectorAll(".w2ui-flat, .w2ui-flat-left, .w2ui-flat-right").forEach(function (el) {
+		el.remove();
+	});
+	if (w2ui.mnuMain && w2ui.mnuMain.resize) w2ui.mnuMain.resize();
+}
+
+function renderMainSidebar(opt) {
+	if (w2ui["mnuMain"]) {
+		w2ui["mnuMain"].flatButton = false;
+		w2ui["mnuMain"].flat = false;
+		if (w2ui["mnuMain"].destroy) w2ui["mnuMain"].destroy();
+		else delete w2ui["mnuMain"];
+	}
+	(new w2sidebar(opt)).render(divLeft);
+	syncLeftSidebarToPanel();
+}
+
+function applyResponsiveMainLayout() {
+	if (!w2ui.layMain) return;
+	var uiLayout = getUiLayout();
+	var left = w2ui.layMain.get("left");
+	if (left && !left.hidden) {
+		left.minSize = leftSidebarMinWidth();
+		if (w2ui.mnuMain && w2ui.mnuMain.flat) {
+			w2ui.mnuMain.flat = false;
+			if (w2ui.mnuMain.refresh) w2ui.mnuMain.refresh();
+		}
+		w2ui.layMain.sizeTo("left", Math.max(uiLayout.sidebar, left.minSize));
+		syncLeftSidebarToPanel();
+	}
+	var right = w2ui.layMain.get("right");
+	if (right && !right.hidden) w2ui.layMain.sizeTo("right", uiLayout.rightPanel);
+	if (window.DaiVietUI && DaiVietUI.scheduleResizeW2UI) DaiVietUI.scheduleResizeW2UI(40);
+}
+
+function bindResponsiveMainLayout() {
+	if (window.__dvResponsiveMainLayout) return;
+	window.__dvResponsiveMainLayout = true;
+	var timer = null;
+	window.addEventListener("resize", function () {
+		clearTimeout(timer);
+		timer = setTimeout(applyResponsiveMainLayout, 120);
+	});
+}
+
+function userOrgText() {
+	return n$.user && n$.user.orgid && NUT.orgs[n$.user.orgid] ? NUT.orgs[n$.user.orgid].text : "";
+}
+
+function siteBrandHtml() {
+	var org = userOrgText();
+	var title = n$.user.sitename || n$.user.sitecode || "";
+	var desc = NUT.translate(n$.user.sitedesc) || n$.user.sitecode || "";
+	return '<b>' + title + (org ? '.' + org : '') + '</b><br/><i>' + desc + '</i>';
+}
+
+function updateTopbarBrandSite() {
+	var logo = document.getElementById("imgAppLogo");
+	var names = document.getElementById("divAppNames");
+	if (logo && n$.user.icon) logo.src = n$.user.icon;
+	if (names) names.innerHTML = siteBrandHtml();
+}
+
 function openDesktop(force) {
+	var uiLayout = getUiLayout();
+	document.body.classList.remove("dv-login-screen");
+	var loginOptions = document.querySelector(".dv-login-options");
+	if (loginOptions) loginOptions.remove();
+	var root = document.getElementById("divLogin");
+	if (root) {
+		root.className = "nut-full";
+		root.removeAttribute("style");
+		root.removeAttribute("name");
+		root.innerHTML = "";
+	}
 	(w2ui["layMain"] || new w2layout({
 		name: "layMain",
 		style: "width:100%;height:100%;top:0;margin:0",
 		panels: [
-			{ type: 'top', size: 38, html: '<div id="divTop" class="nut-full"></div>' },
-			{ type: 'left', size: (NUT.isMobile ? 45 : 300), resizable: true, html: '<div id="divLeft" class="nut-full"></div>', hidden: true },
+			{ type: 'top', size: uiLayout.topbar, html: '<div id="divTop" class="nut-full"></div>' },
+			{ type: 'left', size: Math.max(uiLayout.sidebar, leftSidebarMinWidth()), minSize: leftSidebarMinWidth(), resizable: true, html: '<div id="divLeft" class="nut-full"></div>', hidden: true },
 			{ type: 'main', html: '<div id="divMain" class="nut-full" style="background:url(\'' + n$.user.backdrop + '\');background-size:cover"><div id="divApp" style="position:absolute;width:100%;top:40%"></div><div id="divTool" style="position:absolute;width:100%;top:10px"></div></div>' },
-			{ type: 'right', size: 660, resizable: true, html: '<div id="divRight" class="nut-full"></div>', hidden: true },
+			{ type: 'right', size: uiLayout.rightPanel, resizable: true, html: '<div id="divRight" class="nut-full"></div>', hidden: true },
 			{ type: 'bottom', size: "40%", resizable: true, html: '<div id="divBottom" class="nut-full"></div>', hidden: true }
 		],
 	})).render(divLogin);
+	bindResponsiveMainLayout();
+	applyResponsiveMainLayout();
+	window.dispatchEvent(new CustomEvent("zilcode:login-ready", { detail: { user: n$.user } }));
 
 	var items = [{ id: "sendmsg", text: "_Send" }, { text: '--' }];
 	
@@ -196,7 +282,7 @@ function openDesktop(force) {
 	(w2ui["tbrTop"] || new w2toolbar({
 		name: "tbrTop",
 		items: [
-			{ type: 'html', id: 'logo', html: '<table width="' + (NUT.isMobile ? "" : 284) + '"><tr><td><img height="24" id="imgAppLogo" src="' + n$.user.icon + '"/></td><td>&nbsp;</td><td><div id="divAppNames">' + (NUT.isMobile ? '<b>' + n$.user.sitecode + '</b>' + (n$.user.orgid ? '<br/><i>' + NUT.orgs[n$.user.orgid].code + '</i>' : '') : '<b>' + n$.user.sitename + (n$.user.orgid ? '.' + NUT.orgs[n$.user.orgid].text : '') + '</b><br/><i>' + NUT.translate(n$.user.sitedesc) + '</i>') + '</div></td></tr></table>' },
+			{ type: 'html', id: 'logo', html: '<table width="' + uiLayout.logoWidth + '"><tr><td><img height="24" id="imgAppLogo" src="' + n$.user.icon + '"/></td><td>&nbsp;</td><td><div id="divAppNames">' + siteBrandHtml() + '</div></td></tr></table>' },
 			{ type: 'spacer', id: 'shot' },
 			{ type: 'spacer' },
 			{ type: 'button', id: "home", text: "🏠", tooltip: "_Home" },
@@ -321,6 +407,7 @@ function openDesktop(force) {
 					});
 					break;
 				case "user:logout":
+					window.dispatchEvent(new Event("zilcode:logout"));
 					location.reload();
 					break;
 				case "apps":
@@ -330,6 +417,7 @@ function openDesktop(force) {
 			}
 		}
 	})).render(divTop);
+	updateTopbarBrandSite();
 	var id = null;
 	var appHtml = "<center>";
 	var toolHtml = "<center>";
@@ -378,8 +466,10 @@ window.openApp = function (id) {
 	} else {
 		NUT.isGIS = (n$.app.apptype == "gis");
 		if (n$.app.theme) cssMain.href = "lib/" + n$.app.theme + ".css";
+		if (window.DaiVietUI) DaiVietUI.applyTheme(n$.app.theme || n$.theme);
 		divMain.style.backgroundImage = "";
 		w2ui.layMain.show("left");
+		applyResponsiveMainLayout();
 
 		NUT.appinfo = '<img width="64" height="64" src="' + n$.app.icon + '"/><br/><h2><b style="color:brown">' + n$.app.appname + '</b></h2><br/><hr/><br/><h3>' + n$.app.description + '</h3>';
 		var titleHtml = '<div id="divTitle" class="nut-win-title">' + NUT.appinfo + '</div>';
@@ -479,15 +569,11 @@ window.openApp = function (id) {
 				if (shotNodes.length) w2ui["tbrTop"].insert('shot', shotNodes);
 				var opt = {
 					name: "mnuMain",
-					flatButton: true,
-					flat: NUT.isMobile,
+					flatButton: false,
+					flat: false,
 					nodes: nodes,
-					topHTML: "<input id='_txttopsearch' class='w2ui-input' placeholder='" + NUT.w2utils.lang("_Search") + "' onchange='NUT.w2ui.mnuMain.search(this.value)'/>",
-					onClick: menu_onClick,
-					onFlat: function (evt) {
-						w2ui.layMain.sizeTo("left", this.flat ? 300 : 45);
-						divLeft.style.width = (this.flat ? '300px' : '45px');
-					}
+					topHTML: "<div class='dv-sidebar-search'><input id='_txttopsearch' class='w2ui-input' placeholder='" + NUT.w2utils.lang("_Search") + "' onchange='NUT.w2ui.mnuMain.search(this.value)'/></div>",
+					onClick: menu_onClick
 				}
 
 				if (id == 1) {//LIST SYSTEM APPLICATIONS
@@ -499,10 +585,12 @@ window.openApp = function (id) {
 								children.push({ id: "app_" + app.appid, text: app.appname, tag: (app.apptype == "engine" ? 5 : 3), where: ["appid", "=", app.appid] });
 							}
 							opt.nodes.push({ id: "app_", text: w2utils.lang("_Application") + "<span></span><a class='nut-badge' onclick='event.stopPropagation();menu_onClick({object:{tag:3,newTab:4,nodes:[]}})' title='New Application'> ➕ </a>", group: !NUT.isMobile, expanded: !NUT.isMobile, nodes: children });
-							(w2ui["mnuMain"] || new w2sidebar(opt)).render(divLeft);
+							renderMainSidebar(opt);
 						} else NUT.notify("🛑 ERROR: " + res2.result, "red");
 					});
-				} else (w2ui["mnuMain"] || new w2sidebar(opt)).render(divLeft);
+				} else {
+					renderMainSidebar(opt);
+				}
 				if (NUT.isGIS) {
 					var pan = (NUT.isMobile ? "bottom" : "right");
 					if (w2ui.layMain.get(pan).hidden) w2ui.layMain.show(pan);
@@ -588,10 +676,6 @@ window.menu_onClick = function (evt) {
 						} else NUT.notify("⚠️ No cache for window " + tag, "yellow");
 					} else NUT.notify("🛑 ERROR: " + res.result, "red");
 				});
-			}
-			if (NUT.isMobile) {
-				if (w2ui.mnuMain.flat) NUT.w2menu.hide();
-				else w2ui.mnuMain.goFlat(true);
 			}
 		} else if (tag.startsWith("https://") || tag.startsWith("http://")) window.open(tag);
 		else if (tag.endsWith(".pdf") || tag.endsWith(".doc") || tag.endsWith(".xls")) window.open("site/" + n$.app.siteid + "/" + n$.app.appid + "/" + tag);

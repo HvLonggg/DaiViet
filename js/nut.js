@@ -26,12 +26,16 @@ var n$ = {
 		//do nothing
 	},
 	//BASE: "http://localhost:5072/"
-	BASE: "https://dvnb.zilcode.vn/"
+	//BASE: "https://dvnb.zilcode.vn/"
+	BASE: "https://demo.zilcode.com/"
 }
 var NUT = {
 	ID: 0,
-	URL: n$.BASE + "rest/daiviet_nut/dbo/data/",
-	URL_DB: n$.BASE + "rest/daiviet_nut/dbo/",
+	//URL: n$.BASE + "rest/daiviet_nut/dbo/data/",
+	URL: n$.BASE + "rest/applicationjs_nut/dbo/data/",
+	//URL_DB: n$.BASE + "rest/daiviet_nut/dbo/",
+	URL_DB: n$.BASE + "rest/applicationjs_nut/dbo/",
+
 	URL_UPLOAD: n$.BASE + "rest/upload/",
 	URL_SOURCE: n$.BASE + "rest/source/",
 	URL_TOKEN: n$.BASE + "rest/token/",

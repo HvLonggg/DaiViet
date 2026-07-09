@@ -1,4 +1,3 @@
-
 var RptTemSanLuong = {
     run: function (p) {
 
@@ -36,13 +35,6 @@ var RptTemSanLuong = {
                 ECO_K: "RptTemslEcokin.html",
                 FOAM_K: "TemslFoamKhongdan.html",
                 "ECO+_K": "RptTemslEcokin.html",
-                "ECO+" : "RptTemslECOcong.html",
-                "ECO+_DAN": "RptTemslECODAN.html",
-                ECO_HXK: "RptTemslECOHXK.html",
-                LUX_HXK: "RptTemslLUXHXK.html",
-                "ECO+DAN_HXK": "RptTemslECODANHXK.html",
-                FOAMDAN: "RptFoamDan.html"
-
             };
 
             const file = TEMPLATE_MAP[nhomsp.id];
@@ -60,7 +52,7 @@ var RptTemSanLuong = {
                 let html = "";
                 let pageContent = "";
 
-                const itemsPerPage = nhomsp.id === "FOAM_K" ? 3 : 3;
+                const itemsPerPage = nhomsp.id === "FOAM_K" ? 2 : 3;
                 let printedCount = 0;
 
                 for (let i = (tem.sotem_min ?? 1); i <= tem.soluongtem; i++) {
@@ -82,15 +74,7 @@ var RptTemSanLuong = {
                     if (tomayEl) tomayEl.textContent = `TỔ MÁY: ${tem.tomay || ""}`;
 
                     const toinEl = tempRoot.querySelector("#toin");
-                    if (toinEl) {
-                        const hideToIn = ["FOAM_K", "FOAMDAN"].includes(nhomsp.id);
-
-                        if (hideToIn) {
-                            toinEl.remove();
-                        } else {
-                            toinEl.textContent = `TỔ IN: ${tem.toin || ""}`;
-                        }
-                    }
+                    if (toinEl) toinEl.textContent = `TỔ IN: ${tem.toin || ""}`;
 
                     const seriEl = tempRoot.querySelector("#seri");
                     if (seriEl) seriEl.textContent = `SERI: ${qrValue}`;
@@ -112,7 +96,7 @@ var RptTemSanLuong = {
                     pageContent += temp;
                     printedCount++;
 
-                    
+                    // chia trang
                     if (printedCount % itemsPerPage === 0) {
                         html += `<div class="page">${pageContent}</div>`;
                         pageContent = "";
@@ -126,6 +110,7 @@ var RptTemSanLuong = {
                 doc.body.innerHTML = html;
                 doc.close();
 
+                // render QR
                 doc.querySelectorAll(".qrcode").forEach(el => {
                     const qrSize = Number(el.dataset.qrSize) || 80;
 
@@ -135,7 +120,7 @@ var RptTemSanLuong = {
                         height: qrSize,
                         colorDark: "#000",
                         colorLight: "#fff",
-                        correctLevel: QRCode.CorrectLevel.L
+                        correctLevel: QRCode.CorrectLevel.H
                     });
                 });
             };
