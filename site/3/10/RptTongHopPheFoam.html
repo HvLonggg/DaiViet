@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <title>Báo cáo tổng hợp phế Foam</title>
+
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 13px;
+            margin: 14px;
+            color: #000;
+        }
+
+        .btn-export {
+            float: right;
+            padding: 10px 18px;
+            border: none;
+            background: #28a745;
+            color: #fff;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            transition: all .25s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+            margin-bottom: 15px;
+        }
+
+        .btn-export:hover {
+            background: #218838;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+        }
+
+        .btn-export:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(40, 167, 69, .25), 0 1px 2px rgba(0, 0, 0, .08);
+        }
+
+        .company-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .company-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+        .company-header .address {
+            margin-top: 6px;
+            font-size: 15px;
+             text-align: left;
+        }
+
+        .rpt-title {
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .rpt-title h1 {
+            margin: 0;
+            font-size: 25px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .day-title {
+            margin: 18px 0 6px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin-top: 4px;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 5px;
+            vertical-align: middle;
+            word-wrap: break-word;
+        }
+
+        .dayTable thead td {
+            background: #9db9d9;
+            font-weight: bold;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 16px;
+            line-height: 1.4;
+            padding: 12px 8px;
+        }
+
+        .dayTable tbody td {
+            height: 32px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .dayTable tfoot td {
+            font-weight: bold;
+            font-size: 15px;
+            background: #d9e2f3;
+            padding: 10px 8px;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .left {
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="btn-export" onclick="exportExcel()">
+        Kết xuất Excel
+    </button>
+
+    <div id="reportContent">
+
+        <div class="company-header">
+            <h2>CÔNG TY TNHH SẢN XUẤT NHỰA ĐẠI VIỆT NINH BÌNH</h2>
+            <div class="address">Lô CN5C Cụm CN Gia Lập, xã Gia Vân, NB</div>
+        </div>
+
+        <div class="rpt-title">
+            <h1>Báo cáo tổng hợp phế Foam</h1>
+        </div>
+
+        <div id="groupsContainer">
+
+          
+            <div class="day-block" id="dayTemplate" style="display:none">
+
+                <div class="day-title">Ngày: <span class="dayLabel"></span></div>
+
+                <table class="dayTable">
+                    <thead>
+                        <tr>
+                            <td style="width:5%">STT</td>
+                            <td style="width:8%">Ngày</td>
+                            <td style="width:6%">Ca</td>
+                            <td style="width:10%">Tổ trưởng</td>
+                            <td style="width:8%">Seri</td>
+                            <td style="width:9%">Mã SP Foam</td>
+                            <td style="width:7%">Công đoạn lỗi</td>
+                            <td style="width:6%">Máy</td>
+                            <td style="width:7%">SL phế</td>
+                            <td style="width:9%">Khối lượng phế(kg)</td>
+                            <td style="width:15%">Nguyên nhân lỗi</td>
+                            <td style="width:7%">Phân loại</td>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot>
+                       <tr>
+                            <td colspan="9" style="text-align:center; vertical-align:middle;">
+                                <b>TỔNG KHỐI LƯỢNG (KG)</b>
+                            </td>
+                            <td class="tongkg" style="text-align:center;"></td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+    <script>
+        async function exportExcel() {
+
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet("Tổng hợp phế Foam");
+
+            worksheet.columns = [
+                { width: 6 },   // STT
+                { width: 12 },  // Ngày
+                { width: 10 },  // Ca
+                { width: 16 },  // Tổ trưởng
+                { width: 12 },  // Seri
+                { width: 14 },  // Mã SP Foam
+                { width: 12 },  // Công đoạn
+                { width: 8 },   // Máy
+                { width: 10 },  // SL phế
+                { width: 12 },  // Kg
+                { width: 26 },  // Nguyên nhân
+                { width: 12 }   // Phân loại
+            ];
+
+            worksheet.mergeCells("A1:L1");
+            worksheet.getCell("A1").value = "CÔNG TY TNHH SẢN XUẤT NHỰA ĐẠI VIỆT NINH BÌNH";
+            worksheet.getCell("A1").font = { bold: true, size: 15, name: "Times New Roman" };
+            worksheet.getCell("A1").alignment = { horizontal: "center" };
+
+            worksheet.mergeCells("A2:L2");
+            worksheet.getCell("A2").value = "Lô CN5C Cụm CN Gia Lập, xã Gia Vân, NB";
+            worksheet.getCell("A2").alignment = { horizontal: "center" };
+
+            worksheet.mergeCells("A4:L4");
+            worksheet.getCell("A4").value = "BÁO CÁO TỔNG HỢP PHẾ FOAM";
+            worksheet.getCell("A4").font = { bold: true, size: 20, name: "Times New Roman" };
+            worksheet.getCell("A4").alignment = { horizontal: "center" };
+
+            worksheet.addRow([]);
+
+            var grandTotal = 0;
+
+            document.querySelectorAll("#groupsContainer .day-block").forEach(function (block) {
+                if (block.id === "dayTemplate") return;
+
+                var dayLabel = block.querySelector(".dayLabel")?.innerText || "";
+
+                var dayHeadRow = worksheet.addRow(["Ngày: " + dayLabel]);
+                worksheet.mergeCells(`A${dayHeadRow.number}:L${dayHeadRow.number}`);
+                dayHeadRow.getCell(1).font = { bold: true, size: 13, name: "Times New Roman" };
+
+                var headerRow = worksheet.addRow([
+                    "STT", "Ngày", "Ca", "Tổ trưởng", "Seri", "Mã SP Foam",
+                    "Công đoạn", "Máy", "SL phế", "Kg", "Nguyên nhân", "Phân loại"
+                ]);
+                headerRow.height = 28;
+                headerRow.eachCell(function (cell) {
+                    cell.font = { bold: true, size: 13, name: "Times New Roman" };
+                    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "9DB9D9" } };
+                    cell.alignment = { horizontal: "center", vertical: "middle" };
+                    cell.border = {
+                        top: { style: "thin" }, left: { style: "thin" },
+                        right: { style: "thin" }, bottom: { style: "thin" }
+                    };
+                });
+
+                var tongKg = 0;
+
+                block.querySelectorAll("table.dayTable tbody tr").forEach(function (tr) {
+                    var tds = tr.querySelectorAll("td");
+                    if (!tds.length) return;
+
+                    var row = worksheet.addRow([
+                        tds[0]?.innerText, tds[1]?.innerText, tds[2]?.innerText, tds[3]?.innerText,
+                        tds[4]?.innerText, tds[5]?.innerText, tds[6]?.innerText, tds[7]?.innerText,
+                        tds[8]?.innerText, tds[9]?.innerText, tds[10]?.innerText, tds[11]?.innerText
+                    ]);
+                    row.height = 20;
+                    row.eachCell(function (cell) {
+                        cell.border = {
+                            top: { style: "thin" }, left: { style: "thin" },
+                            right: { style: "thin" }, bottom: { style: "thin" }
+                        };
+                        cell.alignment = { vertical: "middle", horizontal: "center" };
+                    });
+                    row.getCell(11).alignment = { horizontal: "left" };
+
+                    tongKg += Number((tds[9]?.innerText || "0").replace(/,/g, "")) || 0;
+                });
+
+                grandTotal += tongKg;
+
+                var totalRow = worksheet.addRow(["", "", "", "", "", "", "", "", "TỔNG KHỐI LƯỢNG (KG)", tongKg.toLocaleString('vi-VN'), "", ""]);
+                worksheet.mergeCells(`A${totalRow.number}:I${totalRow.number}`);
+                totalRow.eachCell(function (cell) {
+                    cell.font = { bold: true, size: 14, name: "Times New Roman" };
+                    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "D9E2F3" } };
+                    cell.border = {
+                        top: { style: "thin" }, left: { style: "thin" },
+                        right: { style: "thin" }, bottom: { style: "thin" }
+                    };
+                    cell.alignment = { horizontal: "center" };
+                });
+
+                worksheet.addRow([]);
+            });
+
+            var grandRow = worksheet.addRow(["", "", "", "", "", "", "", "", "TỔNG CỘNG TOÀN BÁO CÁO (KG)", grandTotal.toLocaleString('vi-VN'), "", ""]);
+            worksheet.mergeCells(`A${grandRow.number}:I${grandRow.number}`);
+            grandRow.eachCell(function (cell) {
+                cell.font = { bold: true, size: 14, name: "Times New Roman" };
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FCE4D6" } };
+                cell.border = {
+                    top: { style: "thin" }, left: { style: "thin" },
+                    right: { style: "thin" }, bottom: { style: "thin" }
+                };
+                cell.alignment = { horizontal: "center" };
+            });
+
+            const buffer = await workbook.xlsx.writeBuffer();
+
+            const blob = new Blob(
+                [buffer],
+                { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
+            );
+
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download =
+                "tonghoppheFoam_" +
+                new Date().toLocaleDateString("vi-VN").replace(/\//g, ".") +
+                ".xlsx";
+            link.click();
+        }
+    </script>
+
+</body>
+</html>

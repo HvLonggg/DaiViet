@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <title>Kế hoạch trộn</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            font-size: 13px;
+            margin: 12px auto;
+            max-width: 1900px;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            color: #4d8fe0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-top: 25px;
+        }
+
+        .export-btn {
+            float: right;
+            background: #35a853;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all .25s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+            margin-bottom: 10px;
+            position: relative;
+            right: 15px;
+        }
+
+        .export-btn:hover {
+            background: #2d9248;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .2);
+        }
+
+        #reportArea {
+            clear: both;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #fff;
+            table-layout: auto;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+        }
+
+        th,
+        td {
+            border: 1px solid #d6dde5;
+            text-align: center;
+            padding: 6px 4px;
+            word-break: break-word;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #66a3ed;
+            color: #000000;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 14px 4px;
+            line-height: 1.3;
+        }
+
+        tr:nth-child(even) {
+            background: #fafcff;
+        }
+
+        tr:hover {
+            background: #eef6ff;
+        }
+
+        .info-row td {
+            background: #edf5ff;
+            color: #1e5aa8;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: left;
+            padding: 14px 12px;
+        }
+
+        .num {
+            text-align: center !important;
+            vertical-align: middle;
+            padding-right: 0;
+        }
+
+        .stt-col {
+            width: 40px;
+        }
+
+        .maytron-col {
+            width: 90px;
+        }
+
+        .mamau-col {
+            width: 65px;
+        }
+
+        .mact-col {
+            width: 145px;
+        }
+
+        .tenmau-col {
+            width: 135px;
+        }
+
+        .ppg-col {
+            width: 135px;
+        }
+
+        .maydun-col {
+            width: 90px;
+        }
+
+        .mamausp-col {
+            width: 80px;
+        }
+
+        .ttmay-col {
+            width: 70px;
+        }
+
+        .tgkh-col {
+            width: 65px;
+        }
+
+        .tgsc-col {
+            width: 65px;
+        }
+
+        .tgmay-col {
+            width: 65px;
+        }
+
+        .dmmay-col {
+            width: 95px;
+        }
+
+        .klsd-col {
+            width: 120px;
+        }
+
+        .klme-col {
+            width: 115px;
+        }
+
+        .some-col {
+            width: 55px;
+        }
+
+        .somett-col {
+            width: 55px;
+        }
+
+        .ghichu-col {
+            width: 180px;
+        }
+
+        .page-break {
+            page-break-after: always;
+            height: 0;
+        }
+
+        @media print {
+            body {
+                background: white;
+                margin: 0;
+                max-width: none;
+            }
+
+            .export-btn {
+                display: none;
+            }
+
+            table {
+                box-shadow: none;
+            }
+
+            th {
+                background: #7eaee8 !important;
+                color: white !important;
+            }
+        }
+    </style>
+    <script>
+        async function exportReport() {
+
+          try {
+
+            const COLS = 18;
+
+            const workbook = new ExcelJS.Workbook();
+
+            const worksheet =
+                workbook.addWorksheet("Kế hoạch trộn");
+
+            worksheet.columns = [
+                { width: 6 },   // STT
+                { width: 14 },  // Máy trộn
+                { width: 10 },  // Màu trộn
+                { width: 22 },  // Mã CT Trộn
+                { width: 20 },  // Tên màu
+                { width: 20 },  // Tên PG đi kèm
+                { width: 14 },  // Máy đùn
+                { width: 12 },  // Mã màu SP
+                { width: 12 },  // Tình trạng máy
+                { width: 10 },  // TG chạy KH/h
+                { width: 10 },  // TG sửa máy
+                { width: 10 },  // TG chạy máy/h
+                { width: 12 },  // Định mức (kg/h)
+                { width: 16 },  // KL thực sử dụng
+                { width: 14 },  // KL mẻ trộn
+                { width: 8 },   // Số mẻ
+                { width: 10 },  // Số mẻ thực tế
+                { width: 22 }   // Ghi chú
+            ];
+
+            const thinBorder = {
+                top: { style: "thin", color: { argb: "FFD6DDE5" } },
+                left: { style: "thin", color: { argb: "FFD6DDE5" } },
+                right: { style: "thin", color: { argb: "FFD6DDE5" } },
+                bottom: { style: "thin", color: { argb: "FFD6DDE5" } }
+            };
+
+            const numericCols = [13, 14, 15, 16, 17]; 
+
+            let currentRow = 1;
+
+            worksheet.mergeCells(currentRow, 1, currentRow, COLS);
+
+            const titleCell = worksheet.getCell(currentRow, 1);
+
+            titleCell.value = "BÁO CÁO KẾ HOẠCH TRỘN";
+
+            titleCell.font = {
+                bold: true,
+                size: 18,
+                name: "Segoe UI",
+                color: { argb: "FF4D8FE0" }
+            };
+
+            titleCell.alignment = {
+                horizontal: "center",
+                vertical: "middle"
+            };
+
+            worksheet.getRow(currentRow).height = 32;
+
+            currentRow += 2;
+
+         
+            let tables =
+                document.querySelectorAll("#reportArea table");
+
+            if (!tables || !tables.length) {
+                tables = document.body.querySelectorAll("table");
+            }
+
+            console.log("[exportReport] Số bảng tìm thấy:", tables.length);
+
+            if (!tables.length) {
+                alert("Không tìm thấy bảng dữ liệu nào để xuất Excel! (tables.length = 0)");
+            }
+
+            tables.forEach(function (table, tableIndex) {
+
+                const dbgRows = table.querySelectorAll("tr").length;
+                console.log("[exportReport] Bảng #" + tableIndex + " có " + dbgRows + " dòng <tr>");
+
+                const rows = Array.from(table.querySelectorAll("tr"));
+
+                if (!rows.length) return;
+
+                const infoRow = rows[0];
+
+                if (infoRow.classList.contains("info-row") && infoRow.cells.length >= 2) {
+
+                    worksheet.mergeCells(currentRow, 1, currentRow, 9);
+                    worksheet.mergeCells(currentRow, 10, currentRow, COLS);
+
+                    const c1 = worksheet.getCell(currentRow, 1);
+                    const c2 = worksheet.getCell(currentRow, 10);
+
+                    c1.value = infoRow.cells[0].innerText.trim();
+                    c2.value = infoRow.cells[1].innerText.trim();
+
+                    [c1, c2].forEach(function (cell) {
+                        cell.font = {
+                            bold: true,
+                            size: 13,
+                            name: "Segoe UI",
+                            color: { argb: "FF1E5AA8" }
+                        };
+
+                        cell.fill = {
+                            type: "pattern",
+                            pattern: "solid",
+                            fgColor: { argb: "FFEDF5FF" }
+                        };
+
+                        cell.alignment = {
+                            horizontal: "left",
+                            vertical: "middle"
+                        };
+                    });
+
+                    worksheet.getRow(currentRow).height = 26;
+
+                    currentRow++;
+                }
+
+                const headerRow = rows[1];
+
+                if (headerRow) {
+
+                    const headerCells = headerRow.querySelectorAll("th");
+
+                    const row = worksheet.getRow(currentRow);
+
+                    headerCells.forEach(function (th, i) {
+
+                        const cell = row.getCell(i + 1);
+
+                        cell.value = th.innerText.trim().replace(/\s+/g, " ");
+
+                        cell.font = {
+                            bold: true,
+                            size: 11,
+                            name: "Segoe UI",
+                            color: { argb: "FF000000" }
+                        };
+
+                        cell.fill = {
+                            type: "pattern",
+                            pattern: "solid",
+                            fgColor: { argb: "FF66A3ED" }
+                        };
+
+                        cell.alignment = {
+                            horizontal: "center",
+                            vertical: "middle",
+                            wrapText: true
+                        };
+
+                        cell.border = thinBorder;
+                    });
+
+                    row.height = 42;
+
+                    currentRow++;
+                }
+
+                for (let i = 2; i < rows.length; i++) {
+
+                    const tds = rows[i].querySelectorAll("td");
+
+                    if (!tds.length) continue;
+
+                    const row = worksheet.getRow(currentRow);
+
+                    const isEvenDataRow = (i - 2) % 2 === 1;
+
+                    for (let c = 0; c < COLS; c++) {
+
+                        const cell = row.getCell(c + 1);
+
+                        const td = tds[c];
+
+                        let text = td ? td.innerText.trim() : "";
+
+                        const colNumber = c + 1;
+
+                        if (text && numericCols.indexOf(colNumber) !== -1) {
+
+                            const num = Number(text.replace(/,/g, ""));
+
+                            if (!isNaN(num)) {
+                                cell.value = num;
+                                cell.numFmt = "#,##0";
+                            } else {
+                                cell.value = text;
+                            }
+
+                        } else {
+                            cell.value = text;
+                        }
+
+                        cell.font = {
+                            name: "Segoe UI",
+                            size: 11
+                        };
+
+                        cell.alignment = {
+                            horizontal: "center",
+                            vertical: "middle",
+                            wrapText: true
+                        };
+
+                        cell.border = thinBorder;
+
+                        if (isEvenDataRow) {
+                            cell.fill = {
+                                type: "pattern",
+                                pattern: "solid",
+                                fgColor: { argb: "FFFAFCFF" }
+                            };
+                        }
+                    }
+
+                    row.height = 24;
+
+                    currentRow++;
+                }
+
+                if (tableIndex < tables.length - 1) {
+                    currentRow += 2;
+                }
+            });
+
+            worksheet.views = [
+                { state: "frozen", ySplit: 5 }
+            ];
+
+            const buffer =
+                await workbook.xlsx.writeBuffer();
+
+            const blob =
+                new Blob(
+                    [buffer],
+                    {
+                        type:
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    }
+                );
+
+            const link =
+                document.createElement("a");
+
+            link.href =
+                URL.createObjectURL(blob);
+
+            link.download =
+                "KeHoachTron.xlsx";
+
+            link.click();
+
+          } catch (err) {
+            console.error("[exportReport] Lỗi:", err);
+            alert("Lỗi khi xuất Excel: " + (err && err.message ? err.message : err));
+          }
+        }
+    </script>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+<body>
+
+    <a class="export-btn" href="javascript:void(0)" onclick="exportReport()">
+        📊 Kết xuất Excel
+    </a>
+
+    <div id="reportArea">
+        <div class="header">
+            <h1>BÁO CÁO KẾ HOẠCH TRỘN</h1>
+        </div>
+
+        <table id="tblData">
+            <tr class="info-row">
+                <td colspan="9">📅 Ngày trộn:</td>
+                <td colspan="9">👤 Người tạo:</td>
+            </tr>
+
+            <tr>
+                <th class="stt-col">STT</th>
+                <th class="maytron-col">Máy trộn</th>
+                <th class="mamau-col">Màu trộn</th>
+                <th class="mact-col">Mã CT Trộn</th>
+                <th class="tenmau-col">Tên màu</th>
+                <th class="ppg-col">Tên PG đi kèm</th>
+                <th class="maydun-col">Máy đùn</th>
+                <th class="mamausp-col">Mã màu SP</th>
+                <th class="ttmay-col">Tình trạng máy</th>
+
+                <th class="tgkh-col">TG chạy<br> KH/h</th>
+                <th class="tgsc-col">TG<br>sửa máy</th>
+                <th class="tgmay-col">TG chạy<br>máy/h</th>
+
+                <th class="dmmay-col">Định mức<br>(kg/h)</th>
+                <th class="klsd-col">KL thực sử dụng<br>(kg)</th>
+                <th class="klme-col">KL mẻ trộn</th>
+                <th class="some-col">Số mẻ</th>
+                <th class="somett-col">Số mẻ<br>thực tế</th>
+                <th class="ghichu-col">Ghi chú</th>
+            </tr>
+        </table>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <title>Phiếu yêu cầu xuất kho</title>
+
+    <style>
+
+        body{
+            font-family:'Times New Roman', Times, serif;
+            font-size:13px;
+            margin:14px;
+            color:#000;
+        }
+
+
+        .btn-export{
+            float:right;
+            padding:10px 18px;
+            border:none;
+            background:#28a745;
+            color:#fff;
+            cursor:pointer;
+            font-size:15px;
+            font-weight:bold;
+            border-radius:6px;
+            transition:all .25s ease;
+            box-shadow:0 2px 6px rgba(0,0,0,.15);
+            margin-bottom:15px;
+        }
+
+        .btn-export:hover{
+            background:#218838;
+            transform:scale(1.05);
+            box-shadow:0 4px 12px rgba(0,0,0,.25);
+        }
+
+        .btn-export:active{
+            transform:translateY(0);
+
+            box-shadow:
+            0 2px 6px rgba(40,167,69,.25),
+            0 1px 2px rgba(0,0,0,.08);
+        }
+        .company-header{
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-start;
+            margin-bottom:10px;
+        }
+
+        .company-left{
+            width:62%;
+        }
+
+        .company-left h2{
+            margin:0;
+            font-size:23px;
+            font-weight:bold;
+            text-transform:uppercase;
+        }
+
+        .company-left .address{
+            margin-top:6px;
+            font-size:20px;
+        }
+
+        .company-right{
+            width:28%;
+            text-align:center;
+            line-height:2;
+            font-size:18px;
+            padding-top:45px;
+        }
+
+        .company-right b{
+            font-size:19px;
+        }
+
+        .company-right .line{
+            display:block;
+        }
+
+
+        .rpt-title{
+            text-align:center;
+            margin-top:12px;
+        }
+
+        .rpt-title h1{
+            margin:0;
+            font-size:30px;
+            font-weight:bold;
+            text-transform:uppercase;
+        }
+
+
+        .sub-info{
+            position:relative;
+            margin-top:14px;
+            margin-bottom:16px;
+            height:32px;
+        }
+
+        .sub-center{
+            text-align:center;
+            font-size:20px;
+            font-weight:bold;
+            font-style:italic;
+        }
+
+        .sub-right{
+            position:absolute;
+            right:10;
+            /* left:10; */
+            top:0;
+            font-size:20px;
+            font-weight:bold;
+            font-style:italic;
+        }
+
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            table-layout:fixed;
+        }
+
+        th, td{
+            border:1px solid #000;
+            padding:5px;
+            vertical-align:middle;
+            word-wrap:break-word;
+        }
+
+        #tblData thead td{
+            background:#9db9d9;
+            font-weight:bold;
+            text-align:center;
+            vertical-align:middle;
+            font-size:16px;
+            line-height:1.5;
+            padding:12px 8px;
+        }
+
+        #tblData tbody td{
+            height:38px;
+            font-size:15px;
+        }
+
+        .center{
+            text-align:center;
+        }
+
+        .left{
+            text-align:left;
+        }
+
+
+        .note-table{
+            margin-top:12px;
+        }
+
+        .note-table td{
+            height:42px;
+            font-size:15px;
+        }
+
+
+        .sign-table{
+            margin-top:24px;
+        }
+
+        .sign-table td{
+            border:none;
+            text-align:center;
+            padding:2px;
+            line-height:1.2;
+            font-size:17px;
+            padding-bottom:10px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <button class="btn-export" onclick="exportExcel()">
+        Kết xuất Excel
+    </button>
+
+    <div id="reportContent">
+
+
+        <div class="company-header">
+
+            <div class="company-left">
+                <h2>
+                    CÔNG TY TNHH SẢN XUẤT NHỰA ĐẠI VIỆT NINH BÌNH
+                </h2>
+
+                <div class="address">
+                    Lô CN5C Cụm CN Gia Lập, xã Gia Vân, NB
+                </div>
+            </div>
+
+            <div class="company-right">
+
+                <span class="line">
+                    <b>Mã số:</b>
+                    <span id="hdMaSo"></span>
+                </span>
+
+
+                <span class="line">
+                    <b>Lần sửa đổi:</b>
+                    <span id="hdLanSuaDoi"></span>
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="rpt-title">
+            <h1>PHIẾU YÊU CẦU XUẤT KHO</h1>
+        </div>
+
+
+        <div class="sub-info">
+
+            <div class="sub-center">
+                <span id="hdBP"></span>
+            </div>
+
+            <div class="sub-right">
+                <span id="hdNgay"></span>
+            </div>
+
+        </div>
+
+
+        <table>
+
+            <tr>
+                <td colspan="2"
+    id="hdNguoiLap"
+    style="
+        font-size:18px;
+        font-weight:bold;
+        padding:10px;
+    ">
+</td>
+            </tr>
+
+        </table>
+
+
+        <table id="tblData">
+
+            <thead>
+
+                <tr>
+                    <td style="width:5%">STT</td>
+                    <td style="width:12%">Mã hàng</td>
+                    <td style="width:32%">Tên hàng hóa / dịch vụ</td>
+                    <td style="width:6%">ĐVT</td>
+                    <td style="width:12%">SL yêu cầu(kg)</td>
+                    <td style="width:10%">SL theo bao</td>
+                    <td style="width:13%">SL thực xuất</td>
+                    <td style="width:10%">Ghi chú</td>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                
+            </tbody>
+
+        </table>
+
+
+
+        <table class="sign-table">
+
+    <tr>
+
+        <td width="25%">
+            <b>Người yêu cầu</b>
+        </td>
+
+        <td width="25%">
+            <b>Bộ phận kho kho</b>
+        </td>
+
+        <td width="25%">
+            <b>Người nhận hàng</b>
+        </td>
+
+        <td width="25%">
+            <b>Người phê duyệt</b>
+        </td>
+
+    </tr>
+
+    <tr style="height:10px">
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+        <td>(Ký, ghi rõ họ tên)</td>
+    </tr>
+
+    <tr style="height:30px">
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        
+    </tr>
+
+    <tr>
+
+        <td id="hdNguoiLapSign" style="font-style:italic;color:#666;position: relative; top: 35px"> </td>
+
+
+    </tr>
+
+</table>
+
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+    <script>
+
+        async function exportExcel() {
+
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Phiếu xuất kho");
+
+    // ====== WIDTH CỘT ======
+    worksheet.columns = [
+    { width: 6 },   // STT
+    { width: 18 },  // Mã hàng
+    { width: 45 },  // Tên hàng
+    { width: 10 },  // ĐVT
+    { width: 18 },  // SL yêu cầu
+    { width: 16 },  // SL theo bao
+    { width: 18 },  // SL thực xuất
+    { width: 25 }   // Ghi chú
+];
+
+    worksheet.mergeCells("A1:H1");
+    worksheet.getCell("A1").value =
+        "CÔNG TY TNHH SẢN XUẤT NHỰA ĐẠI VIỆT NINH BÌNH";
+
+    worksheet.getCell("A1").font = {
+        bold: true,
+        size: 15,
+        name: "Times New Roman"
+    };
+
+    worksheet.mergeCells("A3:H3");
+    worksheet.getCell("A3").value =
+        "Lô CN5C Cụm CN Gia Lập, xã Gia Vân, NB";
+
+    worksheet.mergeCells("F4:H4");
+    worksheet.getCell("F4").value =
+        "Mã số: " + document.getElementById("hdMaSo").innerText;
+
+    worksheet.mergeCells("F5:H5");
+    worksheet.getCell("F5").value =
+        "Lần sửa đổi: " + document.getElementById("hdLanSuaDoi").innerText;
+
+    worksheet.mergeCells("A7:H7");
+
+    worksheet.getCell("A7").value =
+        "PHIẾU YÊU CẦU XUẤT KHO";
+
+    worksheet.getCell("A7").font = {
+        bold: true,
+        size: 22,
+        name: "Times New Roman"
+    };
+
+    worksheet.getCell("A7").alignment = {
+        horizontal: "center"
+    };
+
+    worksheet.mergeCells("A9:D9");
+    worksheet.getCell("A9").value =
+        document.getElementById("hdNgay").innerText;
+
+    worksheet.mergeCells("E9:H9");
+    worksheet.getCell("E9").value =
+        document.getElementById("hdBP").innerText;
+
+    worksheet.getCell("E9").alignment = {
+        horizontal: "center"
+    };
+
+    worksheet.mergeCells("A11:H11");
+    worksheet.getCell("A11").value =
+        document.getElementById("hdNguoiLap").innerText;
+
+    worksheet.getCell("A11").font = {
+        bold: true,
+        size: 13
+    };
+
+    let rowIndex = 13;
+
+    const headerRow = worksheet.getRow(rowIndex);
+
+    headerRow.values = [
+        "STT",
+        "Mã hàng",
+        "Tên hàng hóa / dịch vụ",
+        "ĐVT",
+        "SL yêu cầu (kg)",
+        "SL theo bao",
+        "SL thực xuất",
+        "Ghi chú"
+    ];
+
+    headerRow.height = 35;
+
+    headerRow.eachCell(cell => {
+
+        cell.font = {
+            bold: true,
+            name: "Times New Roman"
+        };
+
+        cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "9DB9D9" }
+        };
+
+        cell.alignment = {
+            horizontal: "center",
+            vertical: "middle"
+        };
+
+        cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            right: { style: "thin" },
+            bottom: { style: "thin" }
+        };
+        top: { style: "medium" }
+        bottom: { style: "medium" }
+    });
+
+    let tongSLYC = 0;
+    let tongSLBao = 0;
+
+    document
+    .querySelectorAll("#tblData tbody tr")
+    .forEach(tr => {
+
+        if (tr.innerText.includes("TỔNG KHỐI LƯỢNG")) {
+            return;
+        }
+            const tds = tr.querySelectorAll("td");
+
+            const row = worksheet.addRow([
+                tds[0]?.innerText,
+                tds[1]?.innerText,
+                tds[2]?.innerText,
+                tds[3]?.innerText,
+                tds[4]?.innerText,
+                tds[5]?.innerText,
+                tds[6]?.innerText,
+                tds[7]?.innerText
+            ]);
+
+            row.height = 22;
+
+            row.eachCell(cell => {
+
+                cell.border = {
+                    top: { style: "thin" },
+                    left: { style: "thin" },
+                    right: { style: "thin" },
+                    bottom: { style: "thin" }
+                };
+
+                cell.alignment = {
+                    vertical: "middle",
+                    horizontal: "center"
+                };
+            });
+
+            row.getCell(3).alignment = {
+                horizontal: "left"
+            };
+
+            tongSLYC += Number(
+                tds[4]?.innerText.replace(/,/g, "") || 0
+            );
+
+            tongSLBao += Number(
+                tds[5]?.innerText.replace(/,/g, "") || 0
+            );
+        });
+
+    const totalRow = worksheet.addRow([
+        "",
+        "",
+        "TỔNG KHỐI LƯỢNG",
+        "",
+        tongSLYC,
+        tongSLBao,
+        "",
+        ""
+    ]);
+
+    totalRow.eachCell(cell => {
+
+         cell.font = {
+        bold: true,
+        size: 13,
+        name: "Times New Roman"
+    };
+
+    cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "D9E2F3" }
+    };
+
+        cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            right: { style: "thin" },
+            bottom: { style: "thin" }
+        };
+
+        cell.alignment = {
+            horizontal: "center"
+        };
+    });
+
+    worksheet.addRow([]);
+    worksheet.addRow([]);
+
+    const signRow = worksheet.addRow([
+    "Người yêu cầu",
+    "",
+    "Bộ phận kho",
+    "",
+    "Người nhận hàng",
+    "",
+    "Người phê duyệt"
+]);
+
+signRow.height = 25;
+
+worksheet.addRow([
+    document.getElementById("hdNguoiLapSign").innerText
+    ]);
+
+    const buffer = await workbook.xlsx.writeBuffer();
+
+    const blob = new Blob(
+        [buffer],
+        {
+            type:
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        }
+    );
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+
+    link.download =
+        "phieuxuatkho_" +
+        new Date().toLocaleDateString("vi-VN").replace(/\//g, ".") +
+        ".xlsx";
+
+    link.click();
+}
+
+    </script>
+
+</body>
+</html>
