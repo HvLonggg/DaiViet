@@ -4,76 +4,100 @@
 <head>
     <meta charset="UTF-8">
     <title>Tem sản lượng</title>
-
     <style>
+        body {
+            margin: 0;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11px;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
         }
 
         th,
         td {
-            border:2px solid #222;
-            padding: 6px;
+            border: 1px solid #000;
+            padding: 3px 4px;
             text-align: center;
-        }
-
-        .no-border,
-        .no-border td {
-            border: none !important;
-        }
-
-        body {
-            font-family: 'Times New Roman', Times, serif;
-            font-size: 15px;
-        }
-
-        table,
-        
-        th,
-        td {
-            font-family: inherit;
+            vertical-align: middle;
+            font-weight: normal;
         }
 
         .temp-wrapper {
-            position: relative;
+            box-sizing: border-box;
+            padding: 2mm 2mm 0 2mm;
         }
 
-        .qrcode-wrap {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 90px;
-            text-align: right;
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2px;
         }
 
-        .qrcode-wrap .qrcode {
+        .company-name {
+            font-size: 15px;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+
+        .top-right {
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .year-label {
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        .header-title {
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            margin: 0 0 2px 0;
+        }
+
+        .section-title {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .left {
+            text-align: left;
+        }
+
+        .bold {
+            font-weight: bold;
+        }
+
+        .cell-big {
+            height: 16px;
+            min-height: 16px;
+        }
+
+        .qrcode {
             display: inline-block;
         }
 
-        .sign-row td {
-            padding-top: 8px;
-            padding-bottom: 8px;
-            vertical-align: bottom;
-        }
-
-        .sign-placeholder {
-            height: 48px;
-            min-height: 48px;
-            margin-top: 4px;
+        .sign-outside {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            column-gap: 8px;
+            margin-top: 6px;
+            margin-bottom: 6mm;
+            text-align: center;
+            font-weight: bold;
+            font-size: 12px;
         }
 
         @media print {
-
-            body {
-                margin: 0 !important;
-                padding: 0 !important;
-                font-family: 'Times New Roman', Times, serif !important;
-            }
-
             @page {
                 size: A4;
-                margin: 6mm;
+                margin: 5mm;
             }
 
             .page {
@@ -85,169 +109,237 @@
             }
 
             .temp-wrapper {
-                height: auto;
-                min-height: 320px;
-                box-sizing: border-box;
-                padding: 4px 5mm 4px 0;
+                height: 138mm;
+                min-height: 138mm;
+                max-height: 138mm;
+                overflow: hidden;
             }
 
-            .qrcode-wrap {
-                position: absolute;
-                top: 0;
-                right: 0;
+            .sign-outside {
+                margin-top: 6px;
+                margin-bottom: 4mm;
+                font-size: 11px;
             }
 
-            .sign-placeholder {
-                height: 52px;
-                min-height: 52px;
+            th,
+            td {
+                padding: 2px 3px;
             }
-        }
-
-        .cell-big {
-            height: 22px;
-            min-height: 22px;
-        }
-
-        th.col-quycach,
-        td.col-quycach {
-            min-width: 260px;
-            width: 22%;
-            padding-left: 18px;
-            padding-right: 18px;
-            padding-top: 8px;
-            padding-bottom: 8px;
-            box-sizing: border-box;
-        }
-
-        .cell-big-qc {
-            height: 22px;
-            min-height: 22px;
-            min-width: 220px;
         }
     </style>
 </head>
 
 <body>
-
     <div id="template" class="temp-wrapper">
-
-        <div style=" position:relative; text-align:center; font-size:15px; "> CÔNG TY TNHH SẢN XUẤT NHỰA ĐẠI VIỆT NINH BÌNH
-
-        <span style="
-        position:absolute;
-        left:0;
-        top:10px;
-        font-weight:normal;
-    ">
-        Năm 2026
-    </span>
-    </div>
-
-        <h2 style="text-align:center; margin:6px 0; font-size: 22px;">TEM SẢN LƯỢNG <span id="tieude"></span></h2>
-
-        <div class="qrcode-wrap">
-            <div id="qrcode" class="qrcode" data-qr=""></div>
+        <div class="top-header">
+            <div class="company-name">CÔNG TY TNHH SẢN XUẤT NHỰA ĐẠI VIỆT NINH BÌNH</div>
+            <div class="top-right">
+                <div id="qrcode" class="qrcode" data-qr="" data-qr-size="50"></div>
+                <div class="year-label">2026</div>
+            </div>
         </div>
-
-    <div style=" display:flex; justify-content:space-between; margin-bottom:18px;">
-
-    <div style="width:30%;">
-    <span id="maydun"></span>
-</div>
-
-<div style="width:30%; position: relative; right:10px;;">
-    <div><span id="tomay"></span></div>
-</div>
-
-
-<div style="width:30%; position: relative; right:10px;">
-    <span id="seri"></span>
-</div>
-
-</div>
-
-<table class="no-border">
-            <!-- <tr>
-                <td class="no-border" id="maydun"></td>
-                <td class="no-border" id="tomay"></td>
-                <td class="no-border" id="toin"></td>
-                <td class="no-border" id="seri"></td>
-            </tr> -->
-        </table>
+        <div class="header-title">TEM SẢN LƯỢNG <span id="tieude"></span></div>
 
         <table>
+            <colgroup>
+                <col style="width:10%;">
+                <col style="width:7.5%;">
+                <col style="width:11%;">
+                <col style="width:11%;">
+                <col style="width:11.5%;">
+                <col style="width:10%;">
+                <col style="width:10%;">
+                <col style="width:7.5%;">
+                <col style="width:7.5%;">
+                <col style="width:7.5%;">
+                <col style="width:6.5%;">
+            </colgroup>
+
             <tr>
-                <th>CA MÁY</th>
-                <th class="col-quycach">QUY CÁCH</th>
-                <th>SỐ LƯỢNG ĐÙN (tấm)</th>
-                <th>SỐ LƯỢNG TẤM LÓT(tấm)</th>
-                <th>SỐ LƯỢNG NKTP ĐẠT(tấm)</th>
-                <th>TẤM CHUYỂN NHẬN(dương/âm)</th>
-                <th>SỐ LƯỢNG PHẾ NK(tấm)</th>
+                <td colspan="2" class="section-title">I. ĐÙN</td>
+                <td colspan="2" class="bold">Ngày đùn:</td>
+                <td colspan="3" class="bold">Số máy:</td>
+                <td colspan="2" class="bold">Số xe:</td>
+                <td colspan="2"></td>
             </tr>
             <tr>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td class="col-quycach">
-                    <div class="cell-big-qc"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
+                <td colspan="7" class="left bold">Người đứng máy:</td>
+                <td colspan="4" style="color:#b30000; font-weight:bold;" class="no-border" id="seri" ></td>
             </tr>
             <tr>
-                <td id="ca">
-                    <div class="cell-big"></div>
-                </td>
-                <td class="col-quycach">
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
-                <td>
-                    <div class="cell-big"></div>
-                </td>
+                <th>Ca</th>
+                <th>Quy cách</th>   
+                <th>Số tấm đã cắt</th>
+                <th>Số tấm lót</th>
+                <th>TL bì xe (xe + tablet + tấm lót)</th>
+                <th colspan="2">Tổng TL xe + Hàng</th>
+                <th colspan="2">Phát sinh lớn</th>
+                <th colspan="2">KVS xác nhận</th>
+            </tr>
+            <tr>
+                <td id="ca"><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+
+            </tr>
+            <tr>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+            </tr>
+            <tr>
+                <td class="left">Tổng</td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+            </tr>
+
+            <tr>
+                <td colspan="2" class="section-title">II. IN</td>
+                <td colspan="2" class="bold">Ngày in:</td>
+                <td colspan="3" class="bold">Số máy:</td>
+                <td colspan="2" class="bold">Số xe:</td>
+                <td colspan="2"></td>
+            </tr>
+            <tr>
+                <th>Ca</th>
+                <th>Quy cách</th>
+                <th>Số tấm nhận</th>
+                <th>Số tấm in đạt</th>
+                <th>Số tấm phôi lỗi</th>
+                <th>Số tấm in lỗi</th>
+                <th></th>
+                <th colspan="2">Phế khác</th>
+                <th colspan="2">KVS xác nhận</th>
+            </tr>
+            <tr>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+            </tr>
+            <tr>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+            </tr>
+            <tr>
+                <td class="left">Tổng</td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+                <td colspan="2"><div class="cell-big"></div></td>
+            </tr>
+
+            <tr>
+                <td colspan="2" class="section-title">III. Đóng gói</td>
+                <td colspan="2" class="bold">Ngày đóng gói:</td>
+                <td colspan="3" class="bold">Số bàn:</td>
+                <td colspan="2" class="bold">Số xe:</td>
+                <td colspan="2"></td>
+            </tr>
+            <tr>
+                <th>STT</th>
+                <th>Quy cách</th>
+                <th>Số tấm nhận</th>
+                <th>Số kiện</th>
+                <th>Số tấm lỗi</th>
+                <th>TL bì xe</th>
+                <th>TL xe + Hàng</th>
+                <th colspan="2">Tấm lẻ</th>
+                <th>Xác nhận bàn ĐG</th>
+                <th>KVS xác nhận</th>
+            </tr>
+            <tr>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th>-</th>
+                <th>+</th>
+                <th></th>
+                <th></th>
+            </tr>
+            <tr>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+            </tr>
+            <tr>
+                <td class="left">Tổng</td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
+                <td><div class="cell-big"></div></td>
             </tr>
         </table>
 
-        <table class="no-border sign-row">
+        <div class="sign-outside">
+            <div>Xác nhận tổ đùn</div>
+            <div>Xác nhận tổ in</div>
+            <div>Xác nhận tổ đóng gói</div>
+            <div>Xác nhận QC</div>
+        </div>
+
+        <table style="display:none;">
             <tr>
-                <td class="no-border" style="text-align:center; width:33%;">Xác nhận TT đùn(ngày/tháng)<div
-                        class="sign-placeholder"></div>
-                </td>
-                <td class="no-border" style="text-align:center; width:34%;">Xác nhận TT KHO TP(ngày/tháng)<div
-                        class="sign-placeholder"></div>
-                </td>
+                <td id="maydun"></td>
+                <td id="tomay"></td>
+                <td id="toin"></td>
             </tr>
         </table>
-      
-
     </div>
     <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
 </body>
 
 </html>
-
