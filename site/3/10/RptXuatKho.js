@@ -8,23 +8,38 @@ var RptXuatKho = {
             width: 320,
             height: 240,
             body: `
-                <table style='margin:auto'>                  
-                    <tr>
-                        <td>từ ngày*</td>
-                        <td colspan='3'>
-                            <input type="date" id="txtTuNgay" value="${now}" />
-                        </td>
-                    </tr>
+    <table style='margin:auto'>
+        <tr>
+            <td>Từ ngày*</td>
+            <td colspan='3'>
+                <input type="date" id="txtTuNgay" value="${now}" />
+            </td>
+        </tr>
 
-                    <tr>
-                        <td>đến ngày*</td>
-                        <td colspan='3'>
-                            <input type="date" id="txtDenNgay" value="${now}" />
-                        </td> 
-                    </tr>
-                </table>
-            `,
+        <tr>
+            <td>Đến ngày*</td>
+            <td colspan='3'>
+                <input type="date" id="txtDenNgay" value="${now}" />
+            </td>
+        </tr>
 
+        <tr>
+            <td>Mã kho</td>
+            <td colspan='3'>
+                <input type="text" id="txtMaKho" value="TP-X1" />
+            </td>
+        </tr>
+
+        <tr>
+            <td>Người giao</td>
+            <td colspan='3'>
+                <input type="text" id="txtNguoiGiao" />
+            </td>
+        </tr>
+
+        
+    </table>
+`,
             actions: {
 
                 "_Close": function () {
@@ -34,36 +49,23 @@ var RptXuatKho = {
                 "_Ok": function () {
                     var txtTuNgay = document.getElementById("txtTuNgay");
                     var txtDenNgay = document.getElementById("txtDenNgay");
+                    var txtMaKho = document.getElementById("txtMaKho");
+                    var txtNguoiGiao = document.getElementById("txtNguoiGiao");
 
                     if (!(txtTuNgay.value && txtDenNgay.value))
                         return NUT.notify("⚠️ Hãy chọn đầy đủ thông tin", "yellow");
+                    if (!txtNguoiGiao.value.trim())
+                        return NUT.notify("⚠️ Vui lòng nhập người giao", "yellow");
+                    if (!txtMaKho.value.trim())
+    return NUT.notify("⚠️ Vui lòng nhập mã kho", "yellow");
 
+const maKho = txtMaKho.value.trim();
                     const file = "RptXuatKho.html";
                     NUT.ds.select({
                         url: url + "data/xuat_kho",
                         where: [
                             ["ngay_hach_toan", ">=", txtTuNgay.value],
-                            ["ngay_hach_toan", "<=", txtDenNgay.value],
-                            ["loai_nhap_kho", "!=", ""]
-                            ["ngay_chung_tu", "!=", ""],
-                            ["so_chung_tu", "!=", ""],
-                            ["ma_doi_tuong", "!=", ""],
-                            ["ten_doi_tuong", "!=", ""],
-                            ["dia_chi", "!=", ""],
-                            ["nguoi_giao", "!=", ""],
-                            ["dien_giai", "!=", ""],
-                            ["ma_nv_ban_hang", "!=", ""],
-                            ["ma_hang", "!=", ""],
-                            ["ten_hang", "!=", ""],
-                            ["ma_kho", "!=", ""],
-                            ["tk_no", "!=", ""],
-                            ["tk_co", "!=", ""],
-                            ["don_vi_tinh", "!=", ""],
-                            ["so_luong", "!=", ""],
-                            ["don_gia", "!=", ""],
-                            ["thanh_tien", "!=", ""],
-                            ["so_lsx", "!=", ""],
-                            ["ma_dt_thcp", "!=", ""]
+                            ["ngay_hach_toan", "<=", txtDenNgay.value]
                         ]
                     }, function (res) {
 
@@ -77,38 +79,135 @@ var RptXuatKho = {
                             tbody.innerHTML = "";
 
                             res.result.forEach((i, index) => {
-
+                                console.log(i);
                                 const tr = win.document.createElement("tr");
 
-                                tr.innerHTML = `
-                                    <td><input type="text" value="${i.loai_nhap_kho || ''}"></td>
-                                    <td><input type="date" value="${i.ngay_hach_toan ? i.ngay_hach_toan.split('T')[0] : ''}"></td>
-                                    <td><input type="date" value="${i.ngay_chung_tu ? i.ngay_chung_tu.split('T')[0] : ''}"></td>
-                                    <td><input type="text" value="${i.so_chung_tu || ''}"></td>
-                                    <td><input type="text"></td>
-                                    <td><input type="text"></td>
-                                    <td><input type="text" value="${i.ma_nv_ban_hang || ''}"></td>
-                                    <td><input type="text" value="${i.nguoi_giao || ''}"></td>
-                                    <td><input type="text" value="${i.dien_giai || ''}"></td>
-                                    <td><input type="text"></td>
+                                const ngayHachToan = i.ngay_hach_toan
+                                    ? i.ngay_hach_toan.split('T')[0]
+                                    : '';
 
-                                    <td><input type="text" value="${i.ma_hang || ''}"></td>
-                                    <td><input type="text" value="${i.ten_hang || ''}"></td>
+                                const d = new Date(ngayHachToan);
+
+                                const yy = d.getFullYear().toString().slice(-2);
+                                const mm = String(d.getMonth() + 1).padStart(2, '0');
+
+                                const soThuTu = String(index + 1).padStart(4, '0');
+
+                                console.log(i);
+                            console.log(i.ten_hang);
+
+                                                tr.innerHTML = `
+                                    <!-- Loại nhập kho -->
+                                    <td>
+                                        <input type="text" value="Nhập kho thành phẩm sản xuất">
+                                    </td>
+
+                                    <!-- Ngày hạch toán -->
+                                    <td>
+                                        <input type="date" value="${ngayHachToan}">
+                                    </td>
+
+                                    <!-- Ngày chứng từ -->
+                                    <td>
+                                        <input type="date" value="${ngayHachToan}">
+                                    </td>
+
+                                    <!-- Số chứng từ -->
+                                    <td>
+                                        <input type="text" value="">
+                                    </td>
+
+                                    <!-- Mã đối tượng -->
+                                    <td>
+                                        <input type="text" value="${i.ma_doi_tuong || ''}">
+                                    </td>
+
+                                    <!-- Tên đối tượng -->
+                                    <td>
+                                        <input type="text" value="${i.ten_doi_tuong || ''}">
+                                    </td>
+
+                                    <!-- Địa chỉ -->
+                                    <td>
+                                        <input type="text" value="${i.dia_chi || ''}">
+                                    </td>
+
+                                    <!-- Người giao -->
+                                    <td>
+                                        <input type="text" value="${txtNguoiGiao.value || ''}">
+                                    </td>
+
+                                    <!-- Diễn giải -->
+                                    <td>
+                                        <input type="text" value="Nhập kho thành phẩm sản xuất">
+                                    </td>
+
+                                    <!-- Mã NVBH -->
+                                    <td>
+                                        <input type="text" value="${i.ma_nv_ban_hang || ''}">
+                                    </td>
+
+                                    <!-- Mã hàng -->
+                                    <td>
+                                        <input type="text" value="${i.ma_hang || ''}">
+                                    </td>
+
+                                    <!-- Tên hàng -->
+                                    <td>
+                                        <input type="text" value="${i.ten_hang || ''}">
+                                    </td>
+
+                                    <!-- Là dòng ghi chú -->
                                     <td></td>
+
+                                    <!-- Hàng khuyến mại -->
                                     <td></td>
-                                    <td><input type="text" value="${i.ma_kho || ''}"></td>
-                                    <td><input type="text" value="${i.tk_no || ''}"></td>
-                                    <td><input type="text" value="${i.tk_co || ''}"></td>
-                                    <td><input type="text" value="${i.don_vi_tinh || ''}"></td>
 
-                                    <td><input type="number" value="${i.so_luong || 0}"></td>
-                                    <td><input type="number" value="${i.don_gia || 0}"></td>
-                                    <td><input type="number" value="${i.thanh_tien || 0}"></td>
+                                <!-- Mã kho -->
+                                    <td>
+                                        <input type="text" value="${maKho}">
+                                    </td>
 
-                                    <td><input type="text"></td>
-                                    <td><input type="text" value="${i.ma_dt_thcp || ''}"></td>
+                                    <!-- TK Nợ -->
+                                    <td>
+                                        <input type="text" value="1551">
+                                    </td>
+
+                                    <!-- TK Có -->
+                                    <td>
+                                        <input type="text" value="154">
+                                    </td>
+
+                                    <!-- ĐVT -->
+                                    <td>
+                                        <input type="text" value="${i.dvt || ''}">
+                                    </td>
+
+                                    <!-- Số lượng -->
+                                    <td>
+                                        <input type="number" value="${i.so_luong || 0}">
+                                    </td>
+
+                                    <!-- Đơn giá -->
+                                    <td>
+                                        <input type="number" value="${i.don_gia || 0}">
+                                    </td>
+
+                                    <!-- Thành tiền -->
+                                    <td>
+                                        <input type="number" value="${i.thanh_tien || 0}">
+                                    </td>
+
+                                    <!-- Số LSX -->
+                                    <td>
+                                        <input type="text" value="${i.so_lenh_sx || ''}">
+                                    </td>
+
+                                    <!-- Mã ĐT THCP -->
+                                    <td>
+                                        <input type="text" value="${i.ma_dt_thcp || ''}">
+                                    </td>
                                 `;
-
                                 tbody.appendChild(tr);
                             });
                         };

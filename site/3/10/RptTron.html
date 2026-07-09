@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+    <head>
+        <meta charset="utf-8">
+
+        <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14px;
+            margin: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .header img {
+            width: 120px;
+            float: left;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin: 0;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #000;
+            padding: 5px;
+            text-align: center;
+        }
+
+        td[colspan] {
+            text-align: left;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .export-btn {
+            float: right;
+            border: 1px solid #000;
+            padding: 6px 10px;
+            text-decoration: none;
+            color: #000;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .info-table td {
+            height: 30px;
+        }
+
+        .detail-table th {
+            background: #9db9d9;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        @media print {
+
+            .export-btn {
+                display: none;
+            }
+
+            body {
+                margin: 0;
+            }
+        }
+
+        .btn-export{
+            float:right;
+            padding:10px 18px;
+            border:none;
+            background:#28a745;
+            color:#fff;
+            cursor:pointer;
+            font-size:15px;
+            font-weight:bold;
+            border-radius:6px;
+        }
+
+    </style>
+    </head>
+
+    <body>
+
+        <!-- HEADER -->
+        <div class="header">
+
+            <img src="logo.png" alt="Logo">
+
+            <h1>THỐNG KÊ SỐ LIỆU NHẬT KÝ TRỘN</h1>
+
+        </div>
+
+        <!-- EXPORT -->
+       <button class="btn-export"
+        onclick="exportExcel()">
+        Kết xuất Excel
+    </button>
+
+        <!-- THÔNG TIN -->
+        <table class="info-table" id="tblData">
+
+            <tr>
+                <td colspan="3">
+                    NGÀY TRỘN:
+                </td>
+
+                <td colspan="2">
+                    CA TRỘN:
+                </td>
+
+                <td colspan="3">
+                    MÁY TRỘN:
+                </td>
+            </tr>
+
+            <tr>
+                <td colspan="3">
+                    NGƯỜI TRỘN:
+                </td>
+
+                <td colspan="2">
+                    KẾ HOẠCH TRỘN:
+                </td>
+
+                <td colspan="3">
+                    GHI CHÚ:
+                </td>
+            </tr>
+
+            <!-- HEADER DETAIL -->
+            <tr class="detail-table">
+
+                <th style="width:120px">
+                    STT
+                </th>
+
+                <th>
+                    Phân loại nguyên liệu
+                </th>
+
+                <th style="width:120px">
+                    Số lượng bao
+                </th>
+
+                <th colspan="2" style="width:220px">
+                    Khối lượng (kg)
+                </th>
+
+                <th style="width:100px">
+                    Số mẻ
+                </th>
+
+                <th colspan="2" style="width:150px">
+                    Ghi chú
+                </th>
+            </tr>
+
+        </table>
+        <script>
+    async function exportExcel() {
+
+    const workbook = new ExcelJS.Workbook();
+
+    const worksheet =
+        workbook.addWorksheet("NhatKyTron");
+
+    worksheet.columns = [
+
+        { width: 8 },
+        { width: 25 },
+        { width: 15 },
+        { width: 25 },
+        { width: 12 },
+        { width: 30 }
+
+    ];
+
+    worksheet.mergeCells("A1:F1");
+
+    worksheet.getCell("A1").value =
+        "THỐNG KÊ SỐ LIỆU NHẬT KÝ TRỘN";
+
+    worksheet.getCell("A1").font = {
+        bold: true,
+        size: 18
+    };
+
+    worksheet.getCell("A1").alignment = {
+        horizontal: "center"
+    };
+
+    let rowIndex = 3;
+
+    const headerRow =
+        worksheet.getRow(rowIndex);
+
+    headerRow.values = [
+
+        "STT",
+        "Phân loại nguyên liệu",
+        "Số lượng bao",
+        "Khối lượng kg",
+        "Số mẻ",
+        "Ghi chú"
+
+    ];
+
+    headerRow.eachCell(cell => {
+
+        cell.font = {
+            bold: true
+        };
+
+        cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: {
+                argb: "D9E2F3"
+            }
+        };
+
+        cell.alignment = {
+            horizontal: "center",
+            vertical: "middle"
+        };
+
+        cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            right: { style: "thin" },
+            bottom: { style: "thin" }
+        };
+
+    });
+
+    document
+        .querySelectorAll("#tblData tr")
+        .forEach((tr,index)=>{
+
+            if(index < 3) return;
+
+            const td =
+                tr.querySelectorAll("td");
+
+            if(td.length === 0) return;
+
+            const row =
+                worksheet.addRow([
+
+                    td[0]?.innerText,
+                    td[1]?.innerText,
+                    td[2]?.innerText,
+                    td[3]?.innerText,
+                    td[4]?.innerText,
+                    td[5]?.innerText
+
+                ]);
+
+            row.eachCell(cell=>{
+
+                cell.border = {
+                    top:{style:"thin"},
+                    left:{style:"thin"},
+                    right:{style:"thin"},
+                    bottom:{style:"thin"}
+                };
+
+            });
+
+        });
+
+    const buffer =
+        await workbook.xlsx.writeBuffer();
+
+    const blob =
+        new Blob(
+            [buffer],
+            {
+                type:
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }
+        );
+
+    const link =
+        document.createElement("a");
+
+    link.href =
+        URL.createObjectURL(blob);
+
+    link.download =
+        "NhatKyTron.xlsx";
+
+    link.click();
+
+}
+
+        </script>
+    </body>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+
+</html>

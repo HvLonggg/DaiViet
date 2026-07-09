@@ -14,10 +14,7 @@ window.onload = function () {
 		var str=strs[i].split("=");
 		n$[str[0]]=str[1];
 	}
-	n$.theme = window.DaiVietUI ? DaiVietUI.currentTheme() : (n$.theme || "sp");
-	var uiLayout = window.DaiVietUI && DaiVietUI.layoutForViewport ? DaiVietUI.layoutForViewport() : { topbar: 35, sidebar: 118, sidebarCollapsed: 45 };
 	if (n$.theme && n$.theme != "w2ui.min") cssMain.href = "../lib/" + n$.theme + ".css";
-	if (window.DaiVietUI) DaiVietUI.applyTheme(n$.theme);
 	SqlREST.token = "Bearer " + n$.token;
 	w2utils.locale(n$.locale).then(function (evt) {
 		n$.lang = n$.locale.substring(0, 2);
@@ -28,8 +25,8 @@ window.onload = function () {
 			name: "layMain",
 			style: "width:100%;height:100%;top:0;margin:0",
 			panels: [
-				{ type: 'top', size: uiLayout.topbar, html: '<div id="divTop" class="nut-full"><img id="imgLogo " height="24" src="favicon.ico"/><i class="nut-link"> SQL Cloud 1.0</i></div>' },
-				{ type: 'left', size: NUT.isMobile ? "100%" : uiLayout.sidebar, resizable: true, html: '<div id="divLeft" class="nut-full"></div>' },
+				{ type: 'top', size: 38, html: '<div id="divTop" class="nut-full"><img id="imgLogo " height="24" src="favicon.ico"/><i class="nut-link"> SQL Cloud 1.0</i></div>' },
+				{ type: 'left', size: NUT.isMobile ? "100%" : 300, resizable: true, html: '<div id="divLeft" class="nut-full"></div>' },
 				{ type: 'main', html: '<div id="divMain" class="nut-full"><div id="divTitle"  class="nut-win-title">'+NUT.appinfo+'</div></div>' }
 			],
 		})).render(divApp);
@@ -52,10 +49,8 @@ window.onload = function () {
 						topHTML: "<table><tr><td><input class='w2ui-input' placeholder='" + w2utils.lang("_Search") + "' onchange='NUT.w2ui.mnuMain.search(this.value)'/></td><td><button class='w2ui-btn' onclick='newQueryPage(\"" + nodes[0].tag +"\")'>Query</button></td></tr></table>",
 						onClick: menu_onClick,
 						onFlat: function (evt) {
-							var size = window.DaiVietUI && DaiVietUI.layoutForViewport ? DaiVietUI.layoutForViewport() : uiLayout;
-							var leftSize = size.compact ? size.sidebarCollapsed : (this.flat ? size.sidebar : size.sidebarCollapsed);
-							w2ui.layMain.sizeTo("left", leftSize);
-							divLeft.style.width = leftSize + 'px';
+							w2ui.layMain.sizeTo("left", this.flat ? 300 : 45);
+							divLeft.style.width = (this.flat ? '300px' : '45px');
 						}
 					})).render(divLeft);
 					NUT.loading(divLeft);

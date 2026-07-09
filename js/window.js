@@ -104,7 +104,6 @@ export class NWin {
 				columns.push(column);
 			}
 		}
-		if (window.DaiVietUI && DaiVietUI.fitGridColumns) DaiVietUI.fitGridColumns(columns);
 		var fields = NWin.fieldsFromConfig(conf);
 		var index = 0;
 		for (var i = 0; i < fields.length; i++) {
@@ -150,10 +149,8 @@ export class NWin {
 		
 		if (conf.check) opt.show = { selectColumn: true };
 		var grid = (w2ui[divGrid.id] || new w2grid(opt));
-		if (window.DaiVietUI && DaiVietUI.fitGridColumns) DaiVietUI.fitGridColumns(grid);
 		grid.searches = searches;
 		grid.render(divGrid);
-		if (window.DaiVietUI && DaiVietUI.scheduleResizeW2UI) DaiVietUI.scheduleResizeW2UI(20);
 		if (recid) {
 			if (conf.table.servicetype == "arcgis") {
 				grid.url = conf.table.url + "/query";
@@ -174,7 +171,6 @@ export class NWin {
 		var form = (w2ui[divForm.id] || new w2form(opt));
 		if (conf.layout) form.formHTML = conf.layout.outerHTML;
 		form.render(divForm);
-		if (window.DaiVietUI && DaiVietUI.scheduleResizeW2UI) DaiVietUI.scheduleResizeW2UI(20);
 		var viewonly = n$.user.isviewer || conf.table.isreadonly || conf.isviewonly;
 		var access = NUT.access[conf.table.tablename] || {};
 		var isArchive = access.isarchive && (conf.table.archivetype != "auto");
@@ -344,42 +340,17 @@ export class NWin {
 		}
 		return fields;
 	}
-	static dialogSizeFromFields(fields) {
-		var viewW = Math.max(document.documentElement ? document.documentElement.clientWidth : 0, window.innerWidth || 0, 360);
-		var viewH = Math.max(document.documentElement ? document.documentElement.clientHeight : 0, window.innerHeight || 0, 480);
-		var maxCol = 0;
-		for (var i = 0; i < fields.length; i++) {
-			var html = fields[i].html || {};
-			var col = Number(html.column || 0);
-			if (!isNaN(col)) maxCol = Math.max(maxCol, col);
-		}
-		var cols = Math.max(1, Math.min(maxCol + 1, 3));
-		var rows = Math.max(1, Math.ceil(fields.length / cols));
-		var width = 400 + (cols - 1) * 240;
-		var height = 150 + Math.min(rows, 8) * 48;
-		if (viewW <= 760) {
-			width = Math.round(viewW * 0.94);
-			height = Math.min(Math.max(360, height), Math.round(viewH * 0.78));
-		} else {
-			width = Math.min(Math.max(440, width), Math.round(viewW * 0.72));
-			height = Math.min(Math.max(360, height), Math.round(viewH * 0.72), 560);
-		}
-		return { width: width, height: height };
-	}
 	static showNewDialog(conf, forEdit) {
 		var fields = NWin.fieldsFromConfig(conf);
 		var grid = w2ui["grid_" + conf.tabid];
 		var parentKey = grid && grid.parentRecord ? grid.parentRecord[conf.linkparentfield] : null;
 		if (conf.linktable) conf.default[conf.linkchildfield] = parentKey;
 		var id = (forEdit ? "edit_" : "new_") + conf.tabid;
-		var size = NWin.dialogSizeFromFields(fields);
 		NUT.openDialog({
 			title: forEdit ? "_Update" : "_New",
 			id:id,
-			width: size.width,
-			height: size.height,
 			floating: NUT.isGIS,
-			div: '<div class="nut-full dv-record-dialog" id="' + id + '"></div>',
+			div: '<div class="nut-full" id="' + id + '"></div>',
 			onOpen(evt) {
 				evt.onComplete = function () {
 					var div = document.getElementById(id);
@@ -469,7 +440,6 @@ export class NWin {
 					frmNew.record = forEdit || conf.default;
 					if (conf.layout) frmNew.formHTML = conf.layout.outerHTML;
 					frmNew.render(div);
-					if (window.DaiVietUI && DaiVietUI.scheduleResizeW2UI) DaiVietUI.scheduleResizeW2UI(20);
 				}
 			}
 		});
@@ -551,7 +521,6 @@ export class NWin {
 					case "EXPD":
 						document.getElementById("cont_" + conf.tabid).style.height = item.checked ? "40vh" : "90vh";
 						if (conf.isForm) form.resize(); else grid.resize();
-						if (window.DaiVietUI && DaiVietUI.scheduleResizeW2UI) DaiVietUI.scheduleResizeW2UI(20);
 						break;
 					case "SWIT":
 						NWin.switchFormGrid(conf, !item.checked);
@@ -899,9 +868,8 @@ export class NWin {
 		} else {
 			conf = this.columns[evt.detail.column].tag;
 		}
-		if (conf.children.length) {//
-			NWin.updateChildFields(conf, evt.data);
-		}
+		if (conf.children.length) {
+			 NWin.updateChildFields(conf, evt); }
 	}
 	grid_onError(evt) {
 		NUT.notify(evt.detail.response.message, "red");
@@ -1330,7 +1298,7 @@ export class NWin {
 			grid.needUpdate = false;
 		}
 	}
-	static updateChildFields(conf, data) {
+	static updateChildFields(conf, evt) {
 		for (var i = 0; i < conf.children.length; i++) {
 			var fldconf = conf.children[i];
 			var form = w2ui["form_" + fldconf.tabid];
@@ -1371,10 +1339,14 @@ export class NWin {
 					});
 				}
 			}
-			if (fldconf.bindfieldname && data) {
-				form.record[fldconf.columnname] = data[fldconf.bindfieldname];
+			//fix
+			if (fldconf.bindfieldname && form.record) {
+				form.record[fldconf.columnname] =
+					form.record[fldconf.bindfieldname];
+
 				form.refresh(fldconf.columnname);
-				this.updateChildFields(fldconf);
+
+				this.updateChildFields(fldconf, evt);
 			}
 			if (fldconf.calculation && grid.record) {
 				var _v = [];
@@ -1390,7 +1362,7 @@ export class NWin {
 				form.record[fldconf.columnname] = val;
 				form.refresh(fldconf.columnname);
 				//w2ui["grid_"+fldconf.tabid].grid.refresh();
-				this.updateChildFields(fldconf);
+				this.updateChildFields(fldconf, evt);
 			}
 			if (fldconf.displaylogic) {
 				var val = eval(fldconf.displaylogic);
@@ -1432,7 +1404,6 @@ export class NWin {
 		form.box.style.display = isForm ? "" : "none";
 		grid.box.style.display = isForm ? "none" : "";
 		isForm ? form.resize() : grid.resize();
-		if (window.DaiVietUI && DaiVietUI.scheduleResizeW2UI) DaiVietUI.scheduleResizeW2UI(20);
 		conf.isForm = isForm;
 	}
 	static switchTree(conf, isTree) {

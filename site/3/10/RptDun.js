@@ -1,3 +1,6 @@
+
+
+
 var RptDun = {
     run: function (p) {
         p = p || {};
@@ -101,6 +104,7 @@ var RptDun = {
                                 <td>${ct.sltamdun || ""}</td> 
                                 <td>${ct.klthucte || ""}</td>
                                 <td>${ct.kldinhmuc || ""}</td>
+                                <td>${ct.klchenh || ""}</td>
                                 <td>${Number(pheInfo.total || 0).toLocaleString('vi-VN')}</td>
                                 <td>${formatCauses(pheInfo.causes)}</td>
                                 <td class="sign-col">
@@ -246,6 +250,7 @@ var RptDun = {
                                                         <td>${ct.sltamdun || ""}</td> 
                                                         <td>${ct.klthucte || ""}</td>
                                                         <td>${ct.kldinhmuc || ""}</td>
+                                                        <td>${ct.klchenh || ""}</td>
                                                         <td>${Number(pheInfo.total || 0).toLocaleString('vi-VN')}</td>
                                                         <td>${formatCauses(pheInfo.causes)}</td>
                                                         <td class="sign-col">

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="vi">
 
-<head>
-  <meta charset="UTF-8">
-  <title>Bảng nhập kho</title>
+  <head>
+    <meta charset="UTF-8">
+    <title>Bảng nhập kho</title>
 
-  <style>
+    <style>
     body {
       font-family: Arial;
-      margin: 0;
-      padding: 10px;
-      background: #f5f6f8;
+    margin: 0;
+    padding: 70px 10px 10px 10px;
+    background: #f5f6f8;
     }
 
     .table-wrap {
@@ -19,25 +19,39 @@
       border: 1px solid #ccc;
     }
 
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      min-width: 3000px;
-    }
+.export-wrap{
+    position: fixed;
+    top: 15px;
+    right: 20px;
+    z-index: 9999;
+}
 
-    td.thieu {
-      background: #fef3c7;
-      color: #92400e;
-      font-weight: bold;
-      text-align: center;
-      white-space: nowrap;
-    }
+.export-btn{
+    font-size: 16px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #1677ff;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+
+    table {
+    border-collapse: collapse;
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+  }
 
     th,
     td {
-      border: 1px solid #ccc;
-      padding: 6px;
-      text-align: left;
+     border: 1px solid #ccc;
+    padding: 6px;
+    text-align: left;
+    min-width: 180px;
+    position: relative;
     }
 
     th {
@@ -50,54 +64,63 @@
     input,
     select {
       width: 100%;
-      border: none;
-      outline: none;
-      background: transparent;
-      font-size: 13px;
+    min-width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    white-space: nowrap;
     }
+    
   </style>
-</head>
+  </head>
 
-<body>
-  <button onclick="exportExcel()">📤 Xuất Excel</button>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Loại nhập kho</th>
-          <th>Ngày hạch toán</th>
-          <th>Ngày chứng từ</th>
-          <th>Số chứng từ</th>
-          <th>Mã đối tượng</th>
-          <th>Tên đối tượng</th>
-          <th>Địa chỉ</th>
-          <th>Người giao</th>
-          <th>Diễn giải</th>
-          <th>Mã NVBH</th>
+  <body>
+    <div class="export-wrap">
+      <button class="export-btn" onclick="exportExcel()">
+        📤 Xuất Excel
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Loại nhập kho</th>
+            <th>Ngày hạch toán</th>
+            <th>Ngày chứng từ</th>
+            <th>Số chứng từ</th>
+            <th>Mã đối tượng</th>
+            <th>Tên đối tượng</th>
+            <th>Địa chỉ</th>
+            <th>Người giao</th>
+            <th>Diễn giải</th>
+            <th>Mã NVBH</th>
 
-          <th>Mã hàng</th>
-          <th>Tên hàng</th>
-          <th>Là dòng ghi chú</th>
-          <th>Hàng khuyến mại</th>
-          <th>Mã kho</th>
-          <th>TK Nợ</th>
-          <th>TK Có</th>
-          <th>ĐVT</th>
-          <th>Số lượng</th>
-          <th>Đơn giá</th>
-          <th>Thành tiền</th>
-          <th>Số LSX</th>
-          <th>Mã ĐT THCP</th>
-        </tr>
-      </thead>
+            <th>Mã hàng</th>
+            <th>Tên hàng</th>
+            <th>Là dòng ghi chú</th>
+            <th>Hàng khuyến mại</th>
+            <th>Mã kho</th>
+            <th>TK Nợ</th>
+            <th>TK Có</th>
+            <th>ĐVT</th>
+            <th>Số lượng</th>
+            <th>Đơn giá</th>
+            <th>Thành tiền</th>
+            <th>Số LSX</th>
+            <th>Mã ĐT THCP</th>
+          </tr>
+        </thead>
 
-      <tbody id="tbody">
-      </tbody>
-    </table>
-  </div>
-  <!-- <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script> -->
-  <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
-  <script>
+        <tbody id="tbody">
+        </tbody>
+      </table>
+    </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+    <script>
+
+
     async function exportExcel() {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Nhập Kho");
@@ -125,6 +148,9 @@
 
       // add data
       data.forEach(r => worksheet.addRow(r));
+      worksheet.eachRow((row) => {
+      row.height = 22;
+      });
 
       // 🎯 HEADER STYLE (Times New Roman, 12, bold)
       const headerRow = worksheet.getRow(1);
@@ -167,17 +193,26 @@
         }
       });
 
-      // 📏 AUTO WIDTH
-      worksheet.columns.forEach(column => {
-        let maxLength = 10;
-        column.eachCell({ includeEmpty: true }, cell => {
-          let length = cell.value ? cell.value.toString().length : 10;
-          if (length > maxLength) {
-            maxLength = length;
-          }
+    // 📏 AUTO WIDTH
+worksheet.columns.forEach((column) => {
+
+    let maxLength = 15;
+
+    column.eachCell({ includeEmpty: true }, (cell) => {
+
+        let value = cell.value ? cell.value.toString() : "";
+
+        const lines = value.split('\n');
+
+        lines.forEach(line => {
+            maxLength = Math.max(maxLength, line.length);
         });
-        column.width = maxLength + 2;
-      });
+    });
+
+    // cho phép cột rộng hơn
+    column.width = Math.min(maxLength + 6, 80);
+
+});
 
       // 💰 FORMAT SỐ
       worksheet.eachRow((row, rowNumber) => {
@@ -193,10 +228,10 @@
       const blob = new Blob([buffer], { type: "application/octet-stream" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = "nhap_kho_dep.xlsx";
+      link.download = "nhap_kho_Misa.xlsx";
       link.click();
     }
   </script>
-</body>
+  </body>
 
 </html>
